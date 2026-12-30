@@ -7,11 +7,10 @@ Covers:
     "zero value" edge case that historically breaks naive JSON-presence
     checks (e.g. ArduinoJson's `if (root["field"])` truthiness bug this
     project's ESPHome predecessor hit).
-  - Regression fixtures: real /dev/info.cgi?action=sync and
-    ?action=syncPeq captures from a live Luxsin X8, hex-dumped and
-    pasted directly from a browser devtools Network tab (so they arrive
-    here already gunzipped, exercising the "no gzip magic bytes" branch
-    of _decode_payload).
+  - Sanitized X8 sync and syncPeq captures. The browser already removed
+    gzip, so these exercise the custom Base64 decoder directly.
+
+API reference: https://github.com/LuxsinAudio/ControllerAPI
 """
 from __future__ import annotations
 
@@ -19,14 +18,11 @@ import base64
 import gzip
 import json
 import random
-import sys
 
 import pytest
 
-# conftest.py loads api.py directly by file path (bypassing
-# custom_components/luxsin/__init__.py, which imports homeassistant) and
-# registers it under this name.
-_api = sys.modules["luxsin_api"]
+from custom_components.luxsin import api as _api
+
 LuxsinProtocolError = _api.LuxsinProtocolError
 _CUSTOM_ALPHABET = _api._CUSTOM_ALPHABET
 _STANDARD_ALPHABET = _api._STANDARD_ALPHABET
@@ -116,13 +112,8 @@ def test_decode_replaces_invalid_utf8_in_peq_metadata() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Regression fixtures: real captures from a live Luxsin X8.
-#
-# These strings are copy-pasted from a browser's Network tab (Response
-# preview), which transparently gunzips the HTTP response - so what's
-# pasted here is already-gunzipped custom-Base64 text, not raw gzip
-# bytes. This exercises the "payload doesn't start with the gzip magic
-# bytes" branch of _decode_payload.
+# X8 captures with a locally administered test MAC and synthetic PEQ labels.
+# Sanitize decoded fields before encoding any replacement capture.
 # ---------------------------------------------------------------------------
 
 _REAL_SYNC_DATA = (
@@ -136,15 +127,15 @@ _REAL_SYNC_DATA = (
     "j0CrAsKbUwLulefgjIVbkHU8YMirkIkvkIZ3J5fgjIVbkHU8YMirkIkvkIZ3J0kqOTfuUsxiXMV0"
     "NIG3NR6uOvRrOSerAsKbUwmykTGxJ0kqOTfuUsxEZHirl5ZuOvfokI2qjvDuUsxiXMVFj5fgkf65"
     "jID4kHU8YMirj0Vhl0ZvkIftJ5fgjIVbkHU8YMirj0Vhl0ZvkIftJ0kqOTfuUsxiXMVFmIV0O56v"
-    "kJVokI2qjvDuUsxiXMVFmIV0O56vkJVomvRbmIerAsliXMVFmIV0O56vkJVolvR3kHU8YHirl0f"
-    "rm56hkvfEJ54ynR63nJLuUsxiXMVFmIV0O56vkJVok5RyOrU8YMirjJftNI6okI2qjvDuUsxiXM"
-    "VqOvRbO5mTjIugUsxiXMVFmIV0O56vkJVokSfbjJuoOIRyOrU8YMirl0frm56hkvfEJ5GuOSR2U"
-    "sxiXMVsO5Dhlu6uOvRrOSerAsKbUvZhOS6EJ5Vql0Zok5RyOrU8YMirj56bO0VoOIutJ5mqNI1r"
-    "AsKbUvZhOS6EJ0GEkIVbkf6wjIugUsxiXMVtjIZIO5D4OIfQNJVuj0CrAsKbUvGqj3uclSftjI2"
-    "skHU8YHirOS64kS2ul0ZojvRFl46wjIugUsx0YMirOS64kS2ul0ZomTVujvDuJ5mqNI1rAsliXM"
-    "VbO0ftOvfFl463NTVul5qhOSGok5RyOrU8XdQ4XMVbO0ftOvfFl46uOvRrOSerAsKbUvDukR6uO"
-    "vRrOSerAsKbUvDukR6EkICrAsU4ZHirOSftJ5mEkIfgUsx3AHirOSftJ5VbmIerAsKbUvV3J0Z3"
-    "jJG4lEU8YMirOIRsUsxrYsp8YtC8YPj8Ytj8GtU8CsjrXMVcl5mPO0fgmMU8Y03="
+    "kJVokI2qjvDuUsxiXMVFmIV0O56vkJVomvRbmIerAsliXMVFmIV0O56vkJVolvR3kHU8YHirl0fr"
+    "m56hkvfEJ54ynR63nJLuUsxiXMVFmIV0O56vkJVok5RyOrU8YMirjJftNI6okI2qjvDuUsxiXMVq"
+    "OvRbO5mTjIugUsxiXMVFmIV0O56vkJVokSfbjJuoOIRyOrU8YMirl0frm56hkvfEJ5GuOSR2Usxi"
+    "XMVsO5Dhlu6uOvRrOSerAsKbUvZhOS6EJ5Vql0Zok5RyOrU8YMirj56bO0VoOIutJ5mqNI1rAsKb"
+    "UvZhOS6EJ0GEkIVbkf6wjIugUsxiXMVtjIZIO5D4OIfQNJVuj0CrAsKbUvGqj3uclSftjI2skHU8"
+    "YHirOS64kS2ul0ZojvRFl46wjIugUsx0YMirOS64kS2ul0ZomTVujvDuJ5mqNI1rAsliXMVbO0ft"
+    "OvfFl463NTVul5qhOSGok5RyOrU8XdQ4XMVbO0ftOvfFl46uOvRrOSerAsKbUvDukR6uOvRrOSer"
+    "AsKbUvDukR6EkICrAsU4ZHirOSftJ5mEkIfgUsx3AHirOSftJ5VbmIerAsKbUvV3J0Z3jJG4lEU8"
+    "YMirOIRsUsxrYPU8YPK8YPK8YPK8YPK8YPQrXMVcl5mPO0fgmMU8Y03="
 )
 
 
@@ -154,19 +145,19 @@ def test_decode_real_sync_data_capture() -> None:
     data = _decode_payload(_REAL_SYNC_DATA.encode("ascii"))
 
     assert data["device"] == "Luxsin-X8"
+    assert data["mac"] == "02:00:00:00:00:01"
     assert data["volume"] == 169
     assert data["input"] == 0
     assert data["output"] == 1
     assert data["balance"] == 0
-    assert data["dsp_enable"] == 1  # per X8-API-README.md: 1 = DSP processing active
+    assert data["dsp_enable"] == 1
     assert data["peqEnable"] == 0
     assert data["loudness_enable"] == 0
     assert data["screenLight"] == 2
     assert data["vu"] == 3
     assert data["vu_count"] == 16
     assert data["bt_status"] == 0
-    # Fields not documented in X8-API-README.md, but present on this real device -
-    # see the "Subwoofer entities removed" note in README.
+    # These fields are present in the captured X8 response.
     assert data["subwoofer_enable"] == 0
     assert data["subwoofer_value"] == 70
 
@@ -175,38 +166,37 @@ def test_decode_real_sync_peq_capture() -> None:
     """Regression test against an actual ?action=syncPeq capture: a "peq"
     array of saved presets, each with a "name" field used by select.py."""
     real_sync_peq = (
-        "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"
+        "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"
+        "mMU8Y03="
     )
 
     data = _decode_payload(real_sync_peq.encode("ascii"))
@@ -216,6 +206,118 @@ def test_decode_real_sync_peq_capture() -> None:
     peq = data["peq"]
     assert isinstance(peq, list)
     assert len(peq) == 2
-    for profile in peq:
-        assert "name" in profile
+    for i, profile in enumerate(peq, 1):
+        assert profile["name"] == f"Example profile {i}"
+        assert profile["brand"] == "Example"
+        assert profile["model"] == "Test 01"
+        assert profile["target"] == f"Test target {i}"
         assert "filters" in profile
+
+
+@pytest.mark.parametrize(
+    "body",
+    [gzip.compress(b"abc")[:-3], gzip.compress(b"abc")[:10] + b"\x07" + b"\0" * 10],
+)
+def test_gzip_errors_wrapped(body):
+    with pytest.raises(LuxsinProtocolError, match="gzip"):
+        _decode_payload(body)
+
+
+@pytest.mark.parametrize(
+    "host",
+    ["", "http://amp", "amp/path", "user@amp", "amp?test", "::bad::", "192.168.999.1"],
+)
+def test_bad_host(host):
+    with pytest.raises(LuxsinProtocolError):
+        _api.normalize_host(host)
+
+
+def test_partial_validation():
+    raw = {
+        "device": "Luxsin-B9",
+        "volume": 999,
+        "output": 1,
+        "input": True,
+        "screenLight": 3,
+        "dsp_enable": "0",
+        "led_red": -1,
+        "led_green": True,
+        "led_blue": 255,
+        "bt_status": [],
+        "audioFormat": None,
+        "peq": [None, {"name": "A"}],
+    }
+    status = _api.parse_status(raw)
+    assert status.raw == {
+        "device": "Luxsin-B9",
+        "output": 1,
+        "led_blue": 255,
+        "peq": raw["peq"],
+    }
+    assert status.volume is status.input is None
+    for value in [
+        {},
+        {"device": 3, "volume": 25},
+        {"device": "X8", "volume": "20"},
+        {"device": "X9", "mac": 23, "volume": 15},
+    ]:
+        with pytest.raises(LuxsinProtocolError):
+            _api.parse_status(value)
+
+
+async def test_http_transport():
+    from unittest.mock import MagicMock
+
+    session = MagicMock()
+    payload = _encode_like_device({"device": "Luxsin-B9", "volume": 12, "peq": []})
+    client = _api.LuxsinClient(" [2001:db8::1] ", session)
+    response = session.get.return_value.__aenter__.return_value
+    response.status = 200
+
+    def reply(data):
+        async def chunks(size):
+            yield data[:2]
+            yield data[2:]
+
+        response.content.iter_chunked = chunks
+
+    for body in [payload, gzip.decompress(payload)]:
+        reply(body)
+        assert (await client.async_get_full_status()).volume == 12
+        assert (
+            str(session.get.call_args.args[0])
+            == "http://[2001:db8::1]/dev/info.cgi?action=sync"
+        )
+        assert not session.get.call_args.kwargs["allow_redirects"]
+    reply(b'{"mac":"AB:CD:EF:12:34:56"}')
+    assert await client.async_get_device_id() == "abcdef123456"
+    reply(b"bad")
+    with pytest.raises(LuxsinProtocolError):
+        await client.async_get_msg_count()
+    with pytest.raises(LuxsinProtocolError):
+        await client.async_set_param("volume", 33)
+    for ack in [b"Settings updated", b"<html><body>Settings updated</body></html>"]:
+        reply(ack)
+        await client.async_set_params({"led_enable": 1, "led_red": 8})
+        assert str(session.get.call_args.args[0]).endswith(
+            "action=setting&led_enable=1&led_red=8"
+        )
+    for key, value in [
+        ("power", 0),
+        ("volume", -1),
+        ("volume", 201),
+        ("volume", True),
+        ("unknown", 1),
+    ]:
+        with pytest.raises(LuxsinProtocolError):
+            await client.async_set_param(key, value)
+    response.status = 302
+    with pytest.raises(_api.LuxsinConnectionError):
+        await client.async_get_full_status()
+
+
+def test_input_range_depends_on_model():
+    with pytest.raises(LuxsinProtocolError):
+        _api.parse_status({"device": "X8", "input": 7})
+    assert _api.parse_status({"device": "X8", "input": 7, "volume": 10}).input is None
+    assert _api.parse_status({"device": "B9", "input": 7}).input == 7

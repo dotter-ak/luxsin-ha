@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wzmacniacz Luxsin",
+        "description": "Wprowadź adres IP lub nazwę hosta wzmacniacza Luxsin.",
+        "data": {
+          "host": "Host"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień adres sieciowy wzmacniacza Luxsin",
+        "description": "Wprowadź nowy adres IP lub nową nazwę hosta wzmacniacza Luxsin.",
+        "data": {
+          "host": "Host"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie udało się połączyć z urządzeniem. Sprawdź adres IP i upewnij się, że urządzenie jest włączone i dostępne w sieci.",
+      "wrong_device": "Ten adres należy do innego urządzenia Luxsin.",
+      "already_configured": "To urządzenie Luxsin jest już skonfigurowane."
+    },
+    "abort": {
+      "already_configured": "Urządzenie jest już skonfigurowane",
+      "reconfigure_successful": "Zaktualizowano adres sieciowy"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Głośność (0–200)"
+      },
+      "audio_format": {
+        "name": "Format dźwięku"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "Pominięcie DSP"
+      },
+      "peq": {
+        "name": "Korektor parametryczny"
+      },
+      "effects": {
+        "name": "Efekty"
+      },
+      "style": {
+        "name": "Styl brzmienia"
+      },
+      "stereo_width": {
+        "name": "Poszerzenie bazy stereo"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Regulacja barwy dźwięku"
+      },
+      "loudness": {
+        "name": "Korekcja fizjologiczna"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balans"
+      },
+      "screen_brightness": {
+        "name": "Jasność ekranu"
+      },
+      "stereo_width_value": {
+        "name": "Szerokość bazy stereo"
+      },
+      "loudness_threshold": {
+        "name": "Próg korekcji fizjologicznej"
+      },
+      "color_bass_gain": {
+        "name": "Niskie tony"
+      },
+      "color_mid_gain": {
+        "name": "Średnie tony"
+      },
+      "color_treble_gain": {
+        "name": "Wysokie tony"
+      },
+      "loudness_bass_gain": {
+        "name": "Korekcja fizjologiczna niskich tonów"
+      },
+      "loudness_treble_gain": {
+        "name": "Korekcja fizjologiczna wysokich tonów"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Wejście"
+      },
+      "output": {
+        "name": "Wyjście"
+      },
+      "vu_meter_style": {
+        "name": "Styl wskaźnika VU"
+      },
+      "peq_profile": {
+        "name": "Profil PEQ"
+      },
+      "style_value": {
+        "name": "Profil brzmienia"
+      },
+      "crossfeed_value": {
+        "name": "Profil crossfeed"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "Podświetlenie LED"
+      }
+    }
+  }
+}

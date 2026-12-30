@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxsin-Verstärker",
+        "description": "Gib die IP-Adresse oder den Hostnamen deines Luxsin-Verstärkers ein.",
+        "data": {
+          "host": "Host"
+        }
+      },
+      "reconfigure": {
+        "title": "Netzwerkadresse des Luxsin-Verstärkers ändern",
+        "description": "Gib die neue IP-Adresse oder den neuen Hostnamen deines Luxsin-Verstärkers ein.",
+        "data": {
+          "host": "Host"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Gerät fehlgeschlagen. Prüfe die IP-Adresse und stelle sicher, dass das Gerät eingeschaltet und im Netzwerk erreichbar ist.",
+      "wrong_device": "Unter dieser Adresse wurde ein anderes Luxsin-Gerät gefunden.",
+      "already_configured": "Dieses Luxsin-Gerät ist bereits eingerichtet."
+    },
+    "abort": {
+      "already_configured": "Das Gerät ist bereits eingerichtet",
+      "reconfigure_successful": "Netzwerkadresse erfolgreich aktualisiert"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Lautstärke (0–200)"
+      },
+      "audio_format": {
+        "name": "Audioformat"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP-Bypass"
+      },
+      "peq": {
+        "name": "Parametrischer Equalizer"
+      },
+      "effects": {
+        "name": "Effekte"
+      },
+      "style": {
+        "name": "Klangstil"
+      },
+      "stereo_width": {
+        "name": "Stereoverbreiterung"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Klangregelung"
+      },
+      "loudness": {
+        "name": "Loudness"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balance"
+      },
+      "screen_brightness": {
+        "name": "Bildschirmhelligkeit"
+      },
+      "stereo_width_value": {
+        "name": "Stereobreite"
+      },
+      "loudness_threshold": {
+        "name": "Loudness-Schwelle"
+      },
+      "color_bass_gain": {
+        "name": "Bässe"
+      },
+      "color_mid_gain": {
+        "name": "Mitten"
+      },
+      "color_treble_gain": {
+        "name": "Höhen"
+      },
+      "loudness_bass_gain": {
+        "name": "Loudness-Bassanhebung"
+      },
+      "loudness_treble_gain": {
+        "name": "Loudness-Höhenanhebung"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Eingang"
+      },
+      "output": {
+        "name": "Ausgang"
+      },
+      "vu_meter_style": {
+        "name": "VU-Meter-Stil"
+      },
+      "peq_profile": {
+        "name": "PEQ-Profil"
+      },
+      "style_value": {
+        "name": "Klangprofil"
+      },
+      "crossfeed_value": {
+        "name": "Crossfeed-Profil"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED-Beleuchtung"
+      }
+    }
+  }
+}

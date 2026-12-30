@@ -1,18 +1,62 @@
-# Python
+# Private notes, tooling and device data
+/.luxsin-private/
+/.serena/
+/.codex/
+/luxsin-ha-plan.md
+/REVIEW.md
+/captures/
+/*luxsin-*.json
+/ControllerAPI/
+/*-API-README.md
+
+# Python and tests
+.venv/
+.venv-*/
+venv/
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.uv-cache/
+.coverage
+.coverage.*
+/htmlcov/
+/coverage.xml
+/junit*.xml
+/build/
+/dist/
+/luxsin*.zip
 
-# Virtual environments
-.venv/
-venv/
+# Credentials and local Home Assistant data
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.pem
+secrets.yaml
+.storage/
+.cloud/
+/.homeassistant/
+/config/
+/configuration.yaml
+/automations.yaml
+/scripts.yaml
+/scenes.yaml
+home-assistant_v2.db*
 
-# Editors / OS
+# Editors, macOS and temporary files
 .vscode/
 .idea/
 .DS_Store
-
-# Local test/scratch artifacts
+._*
+*.sw[op]
+*~
 *.log
+*.log.*
+*.bak
+*.orig
+*.rej

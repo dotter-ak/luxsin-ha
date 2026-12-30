@@ -1,4 +1,5 @@
-"""Sensor entities for the Luxsin X8/X9 amplifier."""
+"""Sensor entities for the Luxsin X8/X9/B9 amplifier."""
+
 from __future__ import annotations
 
 import logging
@@ -11,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import LuxsinCoordinator
-from .entity import LuxsinEntity, entity_unique_id, has_fields
+from .entity import LuxsinEntity, entity_unique_id, has_fields, watch_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,6 +23,14 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: LuxsinCoordinator = hass.data[DOMAIN][entry.entry_id]
+    watch_entities(coordinator, entry, async_add_entities, _async_add_entities)
+
+
+def _async_add_entities(
+    coordinator: LuxsinCoordinator,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     raw = coordinator.data.raw if coordinator.data else None
     entities: list[SensorEntity] = [LuxsinVolumeRawSensor(coordinator, entry)]
 
@@ -36,7 +45,8 @@ async def async_setup_entry(
 class LuxsinVolumeRawSensor(LuxsinEntity, SensorEntity):
     """Native device volume on its unscaled 0..200 range."""
 
-    _attr_name = "Volume Raw"
+    _param = "volume"
+    _attr_translation_key = "volume_raw"
     _attr_icon = "mdi:volume-high"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_entity_registry_enabled_default = True
@@ -49,11 +59,6 @@ class LuxsinVolumeRawSensor(LuxsinEntity, SensorEntity):
         self._attr_unique_id = entity_unique_id(entry, "volume_raw")
 
     @property
-    def available(self) -> bool:
-        """Return unavailable until the coordinator has current status data."""
-        return super().available and self.coordinator.data is not None
-
-    @property
     def native_value(self) -> int | None:
         if self.coordinator.data is None:
             return None
@@ -63,7 +68,8 @@ class LuxsinVolumeRawSensor(LuxsinEntity, SensorEntity):
 class LuxsinAudioFormatSensor(LuxsinEntity, SensorEntity):
     """Currently detected audio format."""
 
-    _attr_name = "Audio Format"
+    _param = "audioFormat"
+    _attr_translation_key = "audio_format"
     _attr_icon = "mdi:waveform"
 
     def __init__(self, coordinator: LuxsinCoordinator, entry: ConfigEntry) -> None:

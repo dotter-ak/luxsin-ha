@@ -3,12 +3,7 @@
 """
 from __future__ import annotations
 
-import sys
-
-# conftest.py loads const.py directly by file path (bypassing
-# custom_components/luxsin/__init__.py, which imports homeassistant) and
-# registers it under this name.
-_const = sys.modules["luxsin_const"]
+from custom_components.luxsin import const as _const
 
 
 def test_normalize_model_key_x8() -> None:

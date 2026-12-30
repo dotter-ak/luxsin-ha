@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Amplificateur Luxsin",
+        "description": "Saisissez l’adresse IP ou le nom d’hôte de votre amplificateur Luxsin.",
+        "data": {
+          "host": "Hôte"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier l’adresse réseau de l’amplificateur Luxsin",
+        "description": "Saisissez la nouvelle adresse IP ou le nouveau nom d’hôte de votre amplificateur Luxsin.",
+        "data": {
+          "host": "Hôte"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de se connecter à l’appareil. Vérifiez l’adresse IP et assurez-vous que l’appareil est allumé et accessible sur le réseau.",
+      "wrong_device": "Cette adresse correspond à un autre appareil Luxsin.",
+      "already_configured": "Cet appareil Luxsin est déjà configuré."
+    },
+    "abort": {
+      "already_configured": "L’appareil est déjà configuré",
+      "reconfigure_successful": "Adresse réseau mise à jour avec succès"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Volume (0–200)"
+      },
+      "audio_format": {
+        "name": "Format audio"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "Contournement du DSP"
+      },
+      "peq": {
+        "name": "Égaliseur paramétrique"
+      },
+      "effects": {
+        "name": "Effets"
+      },
+      "style": {
+        "name": "Style sonore"
+      },
+      "stereo_width": {
+        "name": "Élargissement stéréo"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Réglage de la tonalité"
+      },
+      "loudness": {
+        "name": "Correction physiologique"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balance"
+      },
+      "screen_brightness": {
+        "name": "Luminosité de l’écran"
+      },
+      "stereo_width_value": {
+        "name": "Largeur stéréo"
+      },
+      "loudness_threshold": {
+        "name": "Seuil de correction physiologique"
+      },
+      "color_bass_gain": {
+        "name": "Graves"
+      },
+      "color_mid_gain": {
+        "name": "Médiums"
+      },
+      "color_treble_gain": {
+        "name": "Aigus"
+      },
+      "loudness_bass_gain": {
+        "name": "Correction physiologique des graves"
+      },
+      "loudness_treble_gain": {
+        "name": "Correction physiologique des aigus"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Entrée"
+      },
+      "output": {
+        "name": "Sortie"
+      },
+      "vu_meter_style": {
+        "name": "Style du vumètre"
+      },
+      "peq_profile": {
+        "name": "Profil PEQ"
+      },
+      "style_value": {
+        "name": "Profil sonore"
+      },
+      "crossfeed_value": {
+        "name": "Profil de crossfeed"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "Éclairage LED"
+      }
+    }
+  }
+}

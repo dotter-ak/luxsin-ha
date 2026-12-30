@@ -1,0 +1,4 @@
+homeassistant==2026.6.0
+pytest-homeassistant-custom-component==0.13.336
+habluetooth==6.8.1
+mypy==2.1.0

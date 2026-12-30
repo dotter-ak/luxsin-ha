@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxsin アンプ",
+        "description": "Luxsin アンプの IP アドレスまたはホスト名を入力してください。",
+        "data": {
+          "host": "ホスト"
+        }
+      },
+      "reconfigure": {
+        "title": "Luxsin アンプのネットワークアドレスを変更",
+        "description": "Luxsin アンプの新しい IP アドレスまたはホスト名を入力してください。",
+        "data": {
+          "host": "ホスト"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "デバイスに接続できませんでした。IP アドレスが正しいこと、デバイスの電源が入っていること、ネットワーク経由で接続できることを確認してください。",
+      "wrong_device": "このアドレスは別の Luxsin デバイスのものです。",
+      "already_configured": "この Luxsin デバイスはすでに設定されています。"
+    },
+    "abort": {
+      "already_configured": "このデバイスはすでに設定されています",
+      "reconfigure_successful": "ネットワークアドレスを更新しました"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "音量（0～200）"
+      },
+      "audio_format": {
+        "name": "オーディオ形式"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP バイパス"
+      },
+      "peq": {
+        "name": "パラメトリックイコライザー"
+      },
+      "effects": {
+        "name": "エフェクト"
+      },
+      "style": {
+        "name": "サウンドスタイル"
+      },
+      "stereo_width": {
+        "name": "ステレオ拡張"
+      },
+      "crossfeed": {
+        "name": "クロスフィード"
+      },
+      "tone": {
+        "name": "トーンコントロール"
+      },
+      "loudness": {
+        "name": "ラウドネス補正"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "左右バランス"
+      },
+      "screen_brightness": {
+        "name": "画面の明るさ"
+      },
+      "stereo_width_value": {
+        "name": "ステレオ幅"
+      },
+      "loudness_threshold": {
+        "name": "ラウドネス補正のしきい値"
+      },
+      "color_bass_gain": {
+        "name": "低音域"
+      },
+      "color_mid_gain": {
+        "name": "中音域"
+      },
+      "color_treble_gain": {
+        "name": "高音域"
+      },
+      "loudness_bass_gain": {
+        "name": "ラウドネス補正（低音域）"
+      },
+      "loudness_treble_gain": {
+        "name": "ラウドネス補正（高音域）"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "入力"
+      },
+      "output": {
+        "name": "出力"
+      },
+      "vu_meter_style": {
+        "name": "VU メーターのスタイル"
+      },
+      "peq_profile": {
+        "name": "PEQ プロファイル"
+      },
+      "style_value": {
+        "name": "サウンドプロファイル"
+      },
+      "crossfeed_value": {
+        "name": "クロスフィードのプリセット"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED 照明"
+      }
+    }
+  }
+}

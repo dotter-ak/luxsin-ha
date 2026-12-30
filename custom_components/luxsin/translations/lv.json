@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxsin pastiprinātājs",
+        "description": "Ievadiet sava Luxsin pastiprinātāja IP adresi vai resursdatora nosaukumu.",
+        "data": {
+          "host": "Resursdators"
+        }
+      },
+      "reconfigure": {
+        "title": "Mainīt Luxsin pastiprinātāja tīkla adresi",
+        "description": "Ievadiet sava Luxsin pastiprinātāja jauno IP adresi vai resursdatora nosaukumu.",
+        "data": {
+          "host": "Resursdators"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Neizdevās izveidot savienojumu ar ierīci. Pārbaudiet IP adresi un pārliecinieties, ka ierīce ir ieslēgta un pieejama tīklā.",
+      "wrong_device": "Šī adrese pieder citai Luxsin ierīcei.",
+      "already_configured": "Šī Luxsin ierīce jau ir konfigurēta."
+    },
+    "abort": {
+      "already_configured": "Ierīce jau ir konfigurēta",
+      "reconfigure_successful": "Tīkla adrese ir veiksmīgi atjaunināta"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Skaļums (0–200)"
+      },
+      "audio_format": {
+        "name": "Audio formāts"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP apiešana"
+      },
+      "peq": {
+        "name": "Parametriskais ekvalaizers"
+      },
+      "effects": {
+        "name": "Efekti"
+      },
+      "style": {
+        "name": "Skanējuma stils"
+      },
+      "stereo_width": {
+        "name": "Stereo panorāmas paplašināšana"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Tembra regulēšana"
+      },
+      "loudness": {
+        "name": "Skaļuma kompensācija"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balanss"
+      },
+      "screen_brightness": {
+        "name": "Ekrāna spilgtums"
+      },
+      "stereo_width_value": {
+        "name": "Stereo panorāmas platums"
+      },
+      "loudness_threshold": {
+        "name": "Skaļuma kompensācijas slieksnis"
+      },
+      "color_bass_gain": {
+        "name": "Zemās frekvences"
+      },
+      "color_mid_gain": {
+        "name": "Vidējās frekvences"
+      },
+      "color_treble_gain": {
+        "name": "Augstās frekvences"
+      },
+      "loudness_bass_gain": {
+        "name": "Zemo frekvenču kompensācija"
+      },
+      "loudness_treble_gain": {
+        "name": "Augsto frekvenču kompensācija"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Ieeja"
+      },
+      "output": {
+        "name": "Izeja"
+      },
+      "vu_meter_style": {
+        "name": "VU indikatora stils"
+      },
+      "peq_profile": {
+        "name": "PEQ profils"
+      },
+      "style_value": {
+        "name": "Skanējuma profils"
+      },
+      "crossfeed_value": {
+        "name": "Crossfeed profils"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED apgaismojums"
+      }
+    }
+  }
+}

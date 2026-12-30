@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Luxsin X8/X9 Amplifier",
+        "title": "Luxsin Amplifier",
         "description": "Enter the IP address or hostname of your Luxsin amplifier.",
         "data": {
           "host": "Host"
@@ -24,6 +24,96 @@
     "abort": {
       "already_configured": "Device is already configured",
       "reconfigure_successful": "Network address updated successfully"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Volume Raw"
+      },
+      "audio_format": {
+        "name": "Audio Format"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP Bypass"
+      },
+      "peq": {
+        "name": "PEQ"
+      },
+      "effects": {
+        "name": "Effects"
+      },
+      "style": {
+        "name": "Style"
+      },
+      "stereo_width": {
+        "name": "Stereo width"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Tone"
+      },
+      "loudness": {
+        "name": "Loudness"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balance"
+      },
+      "screen_brightness": {
+        "name": "Screen Brightness"
+      },
+      "stereo_width_value": {
+        "name": "Stereo width value"
+      },
+      "loudness_threshold": {
+        "name": "Loudness Threshold"
+      },
+      "color_bass_gain": {
+        "name": "Tone Bass"
+      },
+      "color_mid_gain": {
+        "name": "Tone Mid"
+      },
+      "color_treble_gain": {
+        "name": "Tone Treble"
+      },
+      "loudness_bass_gain": {
+        "name": "Loudness Bass"
+      },
+      "loudness_treble_gain": {
+        "name": "Loudness Treble"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Input"
+      },
+      "output": {
+        "name": "Output"
+      },
+      "vu_meter_style": {
+        "name": "VU Meter Style"
+      },
+      "peq_profile": {
+        "name": "PEQ Profile"
+      },
+      "style_value": {
+        "name": "Style value"
+      },
+      "crossfeed_value": {
+        "name": "Crossfeed value"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED Light"
+      }
     }
   }
 }

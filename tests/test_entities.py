@@ -9,7 +9,11 @@ from homeassistant.const import CONF_HOST, EntityCategory
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.luxsin.api import LuxsinStatus
-from custom_components.luxsin.const import CONF_ENTITY_ID_PREFIX, DOMAIN
+from custom_components.luxsin.const import (
+    CONF_ENTITY_ID_PREFIX,
+    DOMAIN,
+    crossfeed_names_for,
+)
 from custom_components.luxsin.media_player import LuxsinMediaPlayer
 from custom_components.luxsin.select import LuxsinCrossfeedSelect
 from custom_components.luxsin.sensor import LuxsinVolumeRawSensor
@@ -40,6 +44,7 @@ def _coordinator(*, model_key: str, input_index: int, crossfeed: int = 0):
         peq_profiles=[],
     )
     coordinator.model_key = model_key
+    coordinator.crossfeed_options = crossfeed_names_for(model_key, coordinator.data.raw)
     coordinator.last_update_success = True
     coordinator.async_send_command = AsyncMock()
     coordinator.async_apply_param = AsyncMock()

@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stiprintuvas „Luxsin“",
+        "description": "Įveskite „Luxsin“ stiprintuvo IP adresą arba įrenginio vardą.",
+        "data": {
+          "host": "IP adresas arba įrenginio vardas"
+        }
+      },
+      "reconfigure": {
+        "title": "Keisti „Luxsin“ stiprintuvo tinklo adresą",
+        "description": "Įveskite naują „Luxsin“ stiprintuvo IP adresą arba įrenginio vardą.",
+        "data": {
+          "host": "IP adresas arba įrenginio vardas"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nepavyko prisijungti prie įrenginio. Patikrinkite IP adresą ir įsitikinkite, kad įrenginys įjungtas ir pasiekiamas tinkle.",
+      "wrong_device": "Šis adresas priklauso kitam „Luxsin“ įrenginiui.",
+      "already_configured": "Šis „Luxsin“ įrenginys jau sukonfigūruotas."
+    },
+    "abort": {
+      "already_configured": "Įrenginys jau sukonfigūruotas",
+      "reconfigure_successful": "Tinklo adresas sėkmingai atnaujintas"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Garsumas (0–200)"
+      },
+      "audio_format": {
+        "name": "Garso formatas"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP apėjimas"
+      },
+      "peq": {
+        "name": "Parametrinis ekvalaizeris"
+      },
+      "effects": {
+        "name": "Efektai"
+      },
+      "style": {
+        "name": "Garso stilius"
+      },
+      "stereo_width": {
+        "name": "Stereofoninio lauko išplėtimas"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Tembro reguliavimas"
+      },
+      "loudness": {
+        "name": "Garsumo kompensavimas"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balansas"
+      },
+      "screen_brightness": {
+        "name": "Ekrano ryškumas"
+      },
+      "stereo_width_value": {
+        "name": "Stereofoninio lauko plotis"
+      },
+      "loudness_threshold": {
+        "name": "Garsumo kompensavimo slenkstis"
+      },
+      "color_bass_gain": {
+        "name": "Žemieji dažniai"
+      },
+      "color_mid_gain": {
+        "name": "Vidutiniai dažniai"
+      },
+      "color_treble_gain": {
+        "name": "Aukštieji dažniai"
+      },
+      "loudness_bass_gain": {
+        "name": "Žemųjų dažnių kompensavimas"
+      },
+      "loudness_treble_gain": {
+        "name": "Aukštųjų dažnių kompensavimas"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Įėjimas"
+      },
+      "output": {
+        "name": "Išėjimas"
+      },
+      "vu_meter_style": {
+        "name": "VU indikatoriaus stilius"
+      },
+      "peq_profile": {
+        "name": "PEQ profilis"
+      },
+      "style_value": {
+        "name": "Garso profilis"
+      },
+      "crossfeed_value": {
+        "name": "„Crossfeed“ profilis"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED apšvietimas"
+      }
+    }
+  }
+}

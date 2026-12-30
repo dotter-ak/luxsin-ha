@@ -1,26 +1,12 @@
-"""number entities for the Luxsin X8/X9 amplifier.
+"""number entities for the Luxsin X8/X9/B9 amplifier.
 
-Balance range/scale is confirmed identical for both models by
-X8-API-README.md/X9-API-README.md: raw device values are -150..150,
-displayed by the official UI as -15.0..+15.0 dB. This entity works
-directly in dB and converts to/from the raw integer.
+Balance is stored in tenths of a dB (-150..150). The brightness slider
+uses the inverted 0..2 scale. Subwoofer fields remain available
+through the media player raw_status attribute.
 
-Screen Brightness (screenLight) is likewise confirmed identical for both
-models as a 0..2 discrete setting ("Set LCD brightness") - exposed as a
-plain integer rather than inventing specific level names (e.g.
-"Low/Medium/High") that aren't documented. The raw device value is
-inverted (0 = brightest, 2 = dimmest), so LuxsinScreenBrightnessNumber
-flips it in both directions to give an intuitive HA slider.
-
-Note: subwoofer_value/subwoofer_gain fields exist in the X8's status
-payload (observed via live capture) but are NOT exposed as entities here -
-the X8 has no subwoofer output, so on X8 these fields have no audible
-effect. (X9-API-README.md confirms X9 has a much more built-out
-subwoofer feature set - crossover, gain, slope, HPF/LPF, delay, etc. -
-which isn't implemented here either, since it wasn't asked for when X9
-support was added. Still visible in the `raw_status` attribute on
-media_player if you want to inspect the values.)
+API reference: https://github.com/LuxsinAudio/ControllerAPI
 """
+
 from __future__ import annotations
 
 import logging
@@ -53,7 +39,7 @@ from .const import (
     loudness_threshold_min_for,
 )
 from .coordinator import LuxsinCoordinator
-from .entity import LuxsinEntity, entity_unique_id, has_fields
+from .entity import LuxsinEntity, entity_unique_id, has_fields, watch_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,6 +50,14 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: LuxsinCoordinator = hass.data[DOMAIN][entry.entry_id]
+    watch_entities(coordinator, entry, async_add_entities, _async_add_entities)
+
+
+def _async_add_entities(
+    coordinator: LuxsinCoordinator,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     raw = coordinator.data.raw if coordinator.data else None
 
     entities: list[NumberEntity] = []
@@ -83,17 +77,17 @@ async def async_setup_entry(
         _LOGGER.debug("width_value field missing on this device - number entity not created")
 
     if has_fields(raw, "color_bass_gain"):
-        entities.append(LuxsinColorGainNumber(coordinator, entry, "color_bass_gain", "Tone Bass"))
+        entities.append(LuxsinColorGainNumber(coordinator, entry, "color_bass_gain"))
     else:
         _LOGGER.debug("color_bass_gain field missing on this device - number entity not created")
 
     if has_fields(raw, "color_mid_gain"):
-        entities.append(LuxsinColorGainNumber(coordinator, entry, "color_mid_gain", "Tone Mid"))
+        entities.append(LuxsinColorGainNumber(coordinator, entry, "color_mid_gain"))
     else:
         _LOGGER.debug("color_mid_gain field missing on this device - number entity not created")
 
     if has_fields(raw, "color_treble_gain"):
-        entities.append(LuxsinColorGainNumber(coordinator, entry, "color_treble_gain", "Tone Treble"))
+        entities.append(LuxsinColorGainNumber(coordinator, entry, "color_treble_gain"))
     else:
         _LOGGER.debug("color_treble_gain field missing on this device - number entity not created")
 
@@ -106,14 +100,14 @@ async def async_setup_entry(
 
     if has_fields(raw, "loudness_bass_gain"):
         entities.append(
-            LuxsinLoudnessGainNumber(coordinator, entry, "loudness_bass_gain", "Loudness Bass")
+            LuxsinLoudnessGainNumber(coordinator, entry, "loudness_bass_gain")
         )
     else:
         _LOGGER.debug("loudness_bass_gain field missing on this device - number entity not created")
 
     if has_fields(raw, "loudness_treble_gain"):
         entities.append(
-            LuxsinLoudnessGainNumber(coordinator, entry, "loudness_treble_gain", "Loudness Treble")
+            LuxsinLoudnessGainNumber(coordinator, entry, "loudness_treble_gain")
         )
     else:
         _LOGGER.debug(
@@ -128,7 +122,7 @@ class LuxsinBalanceNumber(LuxsinEntity, NumberEntity):
     """L/R balance, in dB (raw device field is tenths of a dB, -150..150)."""
 
     _param = "balance"
-    _attr_name = "Balance"
+    _attr_translation_key = "balance"
     _attr_icon = "mdi:equalizer"
     _attr_mode = NumberMode.SLIDER
     _attr_native_unit_of_measurement = "dB"
@@ -152,17 +146,10 @@ class LuxsinBalanceNumber(LuxsinEntity, NumberEntity):
 
 
 class LuxsinScreenBrightnessNumber(LuxsinEntity, NumberEntity):
-    """Screen (LCD) brightness, a 0..2 discrete level (screenLight).
-
-    The device's raw screenLight field is inverted relative to what a
-    brightness control should feel like (raw 0 = brightest, raw 2 =
-    dimmest). This entity flips the value so the HA slider behaves as
-    expected (0 = dimmest, 2 = brightest), converting back to the raw
-    scale when writing to the device.
-    """
+    """Invert the three LCD levels so that 2 is brightest in Home Assistant."""
 
     _param = "screenLight"
-    _attr_name = "Screen Brightness"
+    _attr_translation_key = "screen_brightness"
     _attr_icon = "mdi:brightness-6"
     _attr_mode = NumberMode.SLIDER
     _attr_native_min_value = SCREEN_BRIGHTNESS_MIN
@@ -194,7 +181,7 @@ class LuxsinStereoWidthNumber(LuxsinEntity, NumberEntity):
     """
 
     _param = "width_value"
-    _attr_name = "Stereo width value"
+    _attr_translation_key = "stereo_width_value"
     _attr_icon = "mdi:arrow-expand-horizontal"
     _attr_mode = NumberMode.SLIDER
     _attr_native_min_value = WIDTH_MIN
@@ -237,10 +224,10 @@ class LuxsinColorGainNumber(LuxsinEntity, NumberEntity):
     _parent_params = ("audio_enable", "color_enable")
 
     def __init__(
-        self, coordinator: LuxsinCoordinator, entry: ConfigEntry, param: str, label: str
+        self, coordinator: LuxsinCoordinator, entry: ConfigEntry, param: str
     ) -> None:
         self._param = param
-        self._attr_name = label
+        self._attr_translation_key = param
         super().__init__(coordinator, entry)
         self._attr_unique_id = entity_unique_id(entry, self._param)
 
@@ -273,10 +260,10 @@ class LuxsinLoudnessGainNumber(LuxsinEntity, NumberEntity):
     _parent_params = ("audio_enable", "loudness_enable")
 
     def __init__(
-        self, coordinator: LuxsinCoordinator, entry: ConfigEntry, param: str, label: str
+        self, coordinator: LuxsinCoordinator, entry: ConfigEntry, param: str
     ) -> None:
         self._param = param
-        self._attr_name = label
+        self._attr_translation_key = param
         super().__init__(coordinator, entry)
         self._attr_unique_id = entity_unique_id(entry, self._param)
 
@@ -295,15 +282,15 @@ class LuxsinLoudnessThresholdNumber(LuxsinEntity, NumberEntity):
     """Loudness threshold (loudness_threshold_gain), in dB - the raw value
     IS the dB value directly (not scaled).
 
-    Range differs by model: X8-API-README.md documents -40..0,
-    X9-API-README.md documents -30..0.
+    Range differs by model: the X8 API guide documents -40..0,
+    the X9 API guide documents -30..0.
 
     Child of Loudness (loudness_enable), which is itself a child of
     Effects (audio_enable) - unavailable unless both are on.
     """
 
     _param = "loudness_threshold_gain"
-    _attr_name = "Loudness Threshold"
+    _attr_translation_key = "loudness_threshold"
     _attr_icon = "mdi:volume-vibrate"
     _attr_mode = NumberMode.SLIDER
     _attr_native_unit_of_measurement = "dB"

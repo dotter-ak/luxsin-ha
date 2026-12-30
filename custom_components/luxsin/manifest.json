@@ -1,6 +1,6 @@
 {
   "domain": "luxsin",
-  "name": "Luxsin X8/X9 Amplifier",
+  "name": "Luxsin Amplifier",
   "codeowners": ["@dotter-ak"],
   "config_flow": true,
   "dependencies": [],
@@ -9,5 +9,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/dotter-ak/luxsin-ha/issues",
   "requirements": [],
-  "version": "0.3.1"
+  "version": "0.4.0"
 }

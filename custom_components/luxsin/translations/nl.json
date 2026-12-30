@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxsin-versterker",
+        "description": "Voer het IP-adres of de hostnaam van je Luxsin-versterker in.",
+        "data": {
+          "host": "Host"
+        }
+      },
+      "reconfigure": {
+        "title": "Netwerkadres van de Luxsin-versterker wijzigen",
+        "description": "Voer het nieuwe IP-adres of de nieuwe hostnaam van je Luxsin-versterker in.",
+        "data": {
+          "host": "Host"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken met het apparaat. Controleer het IP-adres en ga na of het apparaat is ingeschakeld en bereikbaar is via het netwerk.",
+      "wrong_device": "Dit adres hoort bij een ander Luxsin-apparaat.",
+      "already_configured": "Dit Luxsin-apparaat is al ingesteld."
+    },
+    "abort": {
+      "already_configured": "Het apparaat is al ingesteld",
+      "reconfigure_successful": "Netwerkadres bijgewerkt"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Volume (0–200)"
+      },
+      "audio_format": {
+        "name": "Audioformaat"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP-bypass"
+      },
+      "peq": {
+        "name": "Parametrische equalizer"
+      },
+      "effects": {
+        "name": "Effecten"
+      },
+      "style": {
+        "name": "Geluidsstijl"
+      },
+      "stereo_width": {
+        "name": "Stereoverbreding"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Toonregeling"
+      },
+      "loudness": {
+        "name": "Loudness"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balans"
+      },
+      "screen_brightness": {
+        "name": "Schermhelderheid"
+      },
+      "stereo_width_value": {
+        "name": "Stereobreedte"
+      },
+      "loudness_threshold": {
+        "name": "Loudnessdrempel"
+      },
+      "color_bass_gain": {
+        "name": "Lage tonen"
+      },
+      "color_mid_gain": {
+        "name": "Middentonen"
+      },
+      "color_treble_gain": {
+        "name": "Hoge tonen"
+      },
+      "loudness_bass_gain": {
+        "name": "Loudness voor lage tonen"
+      },
+      "loudness_treble_gain": {
+        "name": "Loudness voor hoge tonen"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Ingang"
+      },
+      "output": {
+        "name": "Uitgang"
+      },
+      "vu_meter_style": {
+        "name": "Stijl van de VU-meter"
+      },
+      "peq_profile": {
+        "name": "PEQ-profiel"
+      },
+      "style_value": {
+        "name": "Geluidsprofiel"
+      },
+      "crossfeed_value": {
+        "name": "Crossfeedprofiel"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "Ledverlichting"
+      }
+    }
+  }
+}

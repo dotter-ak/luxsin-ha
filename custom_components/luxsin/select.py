@@ -1,4 +1,4 @@
-"""select entities for the Luxsin X8/X9 amplifier: input, output, VU meter
+"""select entities for the Luxsin X8/X9/B9 amplifier: input, output, VU meter
 style, and PEQ preset.
 
 Input/output are already selectable through the media_player entity
@@ -9,16 +9,11 @@ media_player uses, so state stays consistent between the two. Input
 options depend on the model (see const.py: INPUT_NAMES_BY_MODEL); output
 options are identical for both models.
 
-VU meter style ("vu", 0..15) picks between 16 built-in display styles
-(X8-API-README.md: "vu_count" confirms 16 styles exist) - the document doesn't
-name them individually, so options are generic "Style N" labels rather
-than invented descriptive names.
+The integration exposes the 16 styles seen in the legacy X8 capture.
+The PEQ selector reads the preset list from sync and writes the selected
+index through peqSelect.
 
-The PEQ preset list comes from /dev/info.cgi?action=sync ("peq" array,
-presets saved on the device). The "peqSelect" field in the status payload
-holds the index of the active preset, and is also a documented writable
-parameter (X8-API-README.md: "peqSelect | 0..(peq_count-1) | Select PEQ preset."),
-so selecting an option here writes back through the same field.
+API reference: https://github.com/LuxsinAudio/ControllerAPI
 """
 from __future__ import annotations
 
@@ -34,11 +29,11 @@ from .const import (
     DOMAIN,
     EFFECT_STYLE_NAMES,
     OUTPUT_NAMES,
-    crossfeed_names_for,
     input_names_for,
+    vu_count,
 )
 from .coordinator import LuxsinCoordinator
-from .entity import LuxsinEntity, entity_unique_id, has_fields
+from .entity import LuxsinEntity, entity_unique_id, has_fields, watch_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,6 +44,14 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: LuxsinCoordinator = hass.data[DOMAIN][entry.entry_id]
+    watch_entities(coordinator, entry, async_add_entities, _async_add_entities)
+
+
+def _async_add_entities(
+    coordinator: LuxsinCoordinator,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     raw = coordinator.data.raw if coordinator.data else None
 
     entities: list[SelectEntity] = []
@@ -88,7 +91,8 @@ class LuxsinInputSelect(LuxsinEntity, SelectEntity):
     """Choose the active input. Mirrors media_player's source, as a
     standalone entity."""
 
-    _attr_name = "Input"
+    _param = "input"
+    _attr_translation_key = "input"
     _attr_icon = "mdi:import"
 
     def __init__(self, coordinator: LuxsinCoordinator, entry: ConfigEntry) -> None:
@@ -107,7 +111,7 @@ class LuxsinInputSelect(LuxsinEntity, SelectEntity):
         names = self.options
         if 0 <= idx < len(names):
             return names[idx]
-        return f"Input {idx}"  # valid on the wire, but outside the known enum
+        return None
 
     async def async_select_option(self, option: str) -> None:
         names = self.options
@@ -121,7 +125,8 @@ class LuxsinOutputSelect(LuxsinEntity, SelectEntity):
     """Choose the active output. Mirrors media_player's sound_mode, as a
     standalone entity."""
 
-    _attr_name = "Output"
+    _param = "output"
+    _attr_translation_key = "output"
     _attr_icon = "mdi:export"
     _attr_options = OUTPUT_NAMES
 
@@ -136,7 +141,7 @@ class LuxsinOutputSelect(LuxsinEntity, SelectEntity):
         idx = self.coordinator.data.output
         if 0 <= idx < len(OUTPUT_NAMES):
             return OUTPUT_NAMES[idx]
-        return f"Output {idx}"  # valid on the wire, but outside the known enum
+        return None
 
     async def async_select_option(self, option: str) -> None:
         if option not in OUTPUT_NAMES:
@@ -145,22 +150,20 @@ class LuxsinOutputSelect(LuxsinEntity, SelectEntity):
         await self.coordinator.async_apply_output(OUTPUT_NAMES.index(option))
 
 
-# X8-API-README.md: vu_count = 16 (firmware-defined), vu writable range is 0..15.
-_VU_STYLE_COUNT = 16
-_VU_STYLE_NAMES = [f"Style {i}" for i in range(_VU_STYLE_COUNT)]
-
-
 class LuxsinVuStyleSelect(LuxsinEntity, SelectEntity):
     """Choose the VU meter display style.
 
-    X8-API-README.md documents 16 built-in styles (field "vu") but doesn't name
-    them individually, so options are generic "Style N" labels rather
-    than invented descriptive names.
+    Generic labels follow the numeric style indices.
     """
 
-    _attr_name = "VU Meter Style"
+    _param = "vu"
+    _attr_translation_key = "vu_meter_style"
     _attr_icon = "mdi:gauge"
-    _attr_options = _VU_STYLE_NAMES
+
+    @property
+    def options(self) -> list[str]:
+        count = vu_count(self.coordinator.model_key, self.coordinator.data.raw or {})
+        return [f"Style {i}" for i in range(count)]
 
     def __init__(self, coordinator: LuxsinCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry)
@@ -172,15 +175,15 @@ class LuxsinVuStyleSelect(LuxsinEntity, SelectEntity):
         if raw is None or raw.get("vu") is None:
             return None
         idx = raw["vu"]
-        if 0 <= idx < len(_VU_STYLE_NAMES):
-            return _VU_STYLE_NAMES[idx]
-        return f"Style {idx}"  # valid on the wire, but outside the documented range
+        if 0 <= idx < len(self.options):
+            return self.options[idx]
+        return None
 
     async def async_select_option(self, option: str) -> None:
-        if option not in _VU_STYLE_NAMES:
+        if option not in self.options:
             _LOGGER.warning("Unknown VU style option: %s", option)
             return
-        await self.coordinator.async_apply_param("vu", _VU_STYLE_NAMES.index(option))
+        await self.coordinator.async_apply_param("vu", self.options.index(option))
 
 
 class LuxsinPeqSelect(LuxsinEntity, SelectEntity):
@@ -198,7 +201,7 @@ class LuxsinPeqSelect(LuxsinEntity, SelectEntity):
     PEQ processing is turned off.
     """
 
-    _attr_name = "PEQ Profile"
+    _attr_translation_key = "peq_profile"
     _attr_icon = "mdi:equalizer"
     _parent_params = ("peqEnable",)
 
@@ -207,33 +210,39 @@ class LuxsinPeqSelect(LuxsinEntity, SelectEntity):
         self._attr_unique_id = entity_unique_id(entry, "peq_select")
 
     @property
-    def _profiles(self) -> list[dict]:
-        if self.coordinator.data is None:
-            return []
-        return self.coordinator.data.peq_profiles or []
+    def _slots(self) -> dict[str, int]:
+        names: dict[str, int] = {}
+        profiles = self.coordinator.data.peq_profiles if self.coordinator.data else None
+        for i, profile in enumerate(profiles or []):
+            if not isinstance(profile, dict):
+                continue
+            value = profile.get("name")
+            label = value.strip() if isinstance(value, str) else ""
+            label = label or f"Slot {i}"
+            while label in names:
+                label += f" [{i}]"
+            names[label] = i
+        return names
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.peq_profiles is not None
 
     @property
     def options(self) -> list[str]:
-        return [p.get("name") or f"Slot {i}" for i, p in enumerate(self._profiles)]
+        return list(self._slots)
 
     @property
     def current_option(self) -> str | None:
-        profiles = self._profiles
         raw = self.coordinator.data.raw if self.coordinator.data else None
-        if not profiles or raw is None:
+        idx = raw.get("peqSelect") if raw else None
+        if type(idx) is not int:
             return None
-        idx = raw.get("peqSelect")
-        if isinstance(idx, int) and 0 <= idx < len(profiles):
-            return profiles[idx].get("name") or f"Slot {idx}"
-        return None
+        return next((name for name, slot in self._slots.items() if slot == idx), None)
 
     async def async_select_option(self, option: str) -> None:
-        for i, profile in enumerate(self._profiles):
-            name = profile.get("name") or f"Slot {i}"
-            if name == option:
-                await self.coordinator.async_apply_peq_select(i)
-                return
-        _LOGGER.warning("Unknown PEQ profile: %s", option)
+        if (slot := self._slots.get(option)) is not None:
+            await self.coordinator.async_apply_peq_select(slot)
 
 
 class LuxsinEffectStyleSelect(LuxsinEntity, SelectEntity):
@@ -243,7 +252,8 @@ class LuxsinEffectStyleSelect(LuxsinEntity, SelectEntity):
     (audio_enable) - unavailable unless both are on.
     """
 
-    _attr_name = "Style value"
+    _param = "effect_value"
+    _attr_translation_key = "style_value"
     _attr_icon = "mdi:music-note-eighth"
     _attr_options = EFFECT_STYLE_NAMES
     _attr_entity_category = EntityCategory.CONFIG
@@ -261,7 +271,7 @@ class LuxsinEffectStyleSelect(LuxsinEntity, SelectEntity):
         idx = raw["effect_value"]
         if 0 <= idx < len(EFFECT_STYLE_NAMES):
             return EFFECT_STYLE_NAMES[idx]
-        return f"Style {idx}"  # valid on the wire, but outside the known enum
+        return None
 
     async def async_select_option(self, option: str) -> None:
         if option not in EFFECT_STYLE_NAMES:
@@ -271,13 +281,14 @@ class LuxsinEffectStyleSelect(LuxsinEntity, SelectEntity):
 
 
 class LuxsinCrossfeedSelect(LuxsinEntity, SelectEntity):
-    """Choose a crossfeed preset (X8: 0..2; X9: 0..3 including Custom).
+    """Choose a crossfeed preset (Custom requires firmware support).
 
     Child of Crossfeed (crossfeed_enable), which is itself a child of
     Effects (audio_enable) - unavailable unless both are on.
     """
 
-    _attr_name = "Crossfeed value"
+    _param = "crossfeed_value"
+    _attr_translation_key = "crossfeed_value"
     _attr_icon = "mdi:swap-horizontal"
     _attr_entity_category = EntityCategory.CONFIG
     _parent_params = ("audio_enable", "crossfeed_enable")
@@ -288,7 +299,7 @@ class LuxsinCrossfeedSelect(LuxsinEntity, SelectEntity):
 
     @property
     def options(self) -> list[str]:
-        return crossfeed_names_for(self.coordinator.model_key)
+        return self.coordinator.crossfeed_options
 
     @property
     def current_option(self) -> str | None:
@@ -299,7 +310,7 @@ class LuxsinCrossfeedSelect(LuxsinEntity, SelectEntity):
         names = self.options
         if 0 <= idx < len(names):
             return names[idx]
-        return f"Crossfeed {idx}"
+        return None
 
     async def async_select_option(self, option: str) -> None:
         names = self.options

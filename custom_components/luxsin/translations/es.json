@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Amplificador Luxsin",
+        "description": "Introduce la dirección IP o el nombre de host de tu amplificador Luxsin.",
+        "data": {
+          "host": "Host"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar la dirección de red del amplificador Luxsin",
+        "description": "Introduce la nueva dirección IP o el nuevo nombre de host de tu amplificador Luxsin.",
+        "data": {
+          "host": "Host"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se ha podido conectar con el dispositivo. Comprueba la dirección IP y asegúrate de que el dispositivo esté encendido y sea accesible desde la red.",
+      "wrong_device": "Esta dirección pertenece a otro dispositivo Luxsin.",
+      "already_configured": "Este dispositivo Luxsin ya está configurado."
+    },
+    "abort": {
+      "already_configured": "El dispositivo ya está configurado",
+      "reconfigure_successful": "Dirección de red actualizada correctamente"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Volumen (0–200)"
+      },
+      "audio_format": {
+        "name": "Formato de audio"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "Omisión del DSP"
+      },
+      "peq": {
+        "name": "Ecualizador paramétrico"
+      },
+      "effects": {
+        "name": "Efectos"
+      },
+      "style": {
+        "name": "Estilo de sonido"
+      },
+      "stereo_width": {
+        "name": "Ampliación estéreo"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Control de tono"
+      },
+      "loudness": {
+        "name": "Compensación de sonoridad"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balance"
+      },
+      "screen_brightness": {
+        "name": "Brillo de la pantalla"
+      },
+      "stereo_width_value": {
+        "name": "Anchura estéreo"
+      },
+      "loudness_threshold": {
+        "name": "Umbral de compensación de sonoridad"
+      },
+      "color_bass_gain": {
+        "name": "Graves"
+      },
+      "color_mid_gain": {
+        "name": "Medios"
+      },
+      "color_treble_gain": {
+        "name": "Agudos"
+      },
+      "loudness_bass_gain": {
+        "name": "Compensación de sonoridad en graves"
+      },
+      "loudness_treble_gain": {
+        "name": "Compensación de sonoridad en agudos"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Entrada"
+      },
+      "output": {
+        "name": "Salida"
+      },
+      "vu_meter_style": {
+        "name": "Estilo del vúmetro"
+      },
+      "peq_profile": {
+        "name": "Perfil PEQ"
+      },
+      "style_value": {
+        "name": "Perfil de sonido"
+      },
+      "crossfeed_value": {
+        "name": "Perfil de crossfeed"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "Iluminación LED"
+      }
+    }
+  }
+}

@@ -1,6 +1,15 @@
-"""Constants for the Luxsin X8/X9 integration."""
+"""Constants for the Luxsin X8/X9/B9 integration.
+
+API reference: https://github.com/LuxsinAudio/ControllerAPI
+"""
+
+import re
 
 DOMAIN = "luxsin"
+
+# Observed on X8 hardware. Unknown values must not trigger a toggle.
+BT_PAUSED = 1
+BT_PLAYING = 2
 
 # Stored config-entry metadata. ``entity_id_prefix`` deliberately remains
 # unchanged when the device host changes: existing installations keep the
@@ -14,49 +23,36 @@ def normalize_device_id(mac: str | None) -> str | None:
     """Normalize a device MAC for config-entry identity comparisons."""
     if not isinstance(mac, str):
         return None
-    normalized = "".join(character for character in mac.lower() if character.isalnum())
-    if len(normalized) != 12 or any(
-        character not in "0123456789abcdef" for character in normalized
+    mac = mac.strip().lower()
+    if not re.fullmatch(
+        r"(?:[0-9a-f]{12}|(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|(?:[0-9a-f]{2}-){5}[0-9a-f]{2}|(?:[0-9a-f]{4}\.){2}[0-9a-f]{4})",
+        mac,
     ):
         return None
-    return normalized
+    return re.sub(r"[:.-]", "", mac)
 
 
-# How often to poll /msgCount (cheap change counter). The full status
-# (/dev/info.cgi?action=sync, which includes PEQ presets) is only fetched
-# when the counter changes.
+# Fixed start-to-start interval for normal polling and recovery.
 DEFAULT_SCAN_INTERVAL = 3
 DEFAULT_TIMEOUT = 3.0
 
 # --------------------------------------------------------------------------
-# X8 and X9 share the same wire protocol (endpoints, custom Base64
-# alphabet, and most fields are identical per the manufacturer-provided
-# X8-API-README.md / X9-API-README.md), but their input enumerations
-# differ. The model is detected from the "device" field in the status
-# payload ("Luxsin-X8" / "Luxsin-X9").
-#
-# INPUT_NAMES_BY_MODEL:
-#   - "x8": 6 inputs (0-5), confirmed by X8-API-README.md and by a real
-#     X8 device.
-#   - "x9": 8 inputs (0-7), confirmed by X9-API-README.md. X9 has
-#     HDMI-EARC/Audio-in/Local inputs X8 doesn't, and X8's input 0 is
-#     named "USB" vs X9's "USB-B".
-#
-# OUTPUT_NAMES is identical for both models per both documents (0: XLR,
-# 1: RCA, 2: Headphone, 3: XLR + RCA), so it isn't split per-model.
-#
-# The bigger protection against X8/X9 differences isn't these tables
-# though - it's that light/number/switch/select entities (LED, balance,
-# DSP/loudness/PEQ) are only created when the corresponding field is
-# actually present in a given device's status payload (see entity.py:
-# has_fields()). For example, X9-API-README.md doesn't mention the LED
-# fields at all - if a real X9 doesn't return them, the light entity
-# simply won't be created, with no per-model code needed for that case.
-# --------------------------------------------------------------------------
+# Input names depend on the device model. Outputs are shared.
+# Optional entities are created only for fields reported by the device.
 DEFAULT_MODEL_KEY = "x8"  # fallback if the model can't be recognized
 
 INPUT_NAMES_BY_MODEL: dict[str, list[str]] = {
     "x8": ["USB", "USB-C", "Coaxial", "Optical", "Bluetooth", "IIS"],
+    "b9": [
+        "USB-B",
+        "USB-C",
+        "Coaxial",
+        "Optical",
+        "Bluetooth",
+        "IIS",
+        "Audio-in",
+        "Local",
+    ],
     "x9": [
         "USB-B",
         "USB-C",
@@ -71,28 +67,27 @@ INPUT_NAMES_BY_MODEL: dict[str, list[str]] = {
 OUTPUT_NAMES = ["XLR", "RCA", "Headphone", "XLR + RCA"]
 
 
+def detect_model(device: object) -> str | None:
+    if not isinstance(device, str):
+        return None
+    key = re.sub(r"^luxsin[-_ ]?", "", device.strip().lower())
+    return key if key in INPUT_NAMES_BY_MODEL else None
+
+
 def normalize_model_key(device_field: str | None) -> str:
-    """'Luxsin-X8' -> 'x8', 'Luxsin-X9' -> 'x9', else DEFAULT_MODEL_KEY."""
-    if device_field:
-        upper = device_field.upper()
-        if "X9" in upper:
-            return "x9"
-        if "X8" in upper:
-            return "x8"
-    return DEFAULT_MODEL_KEY
+    return detect_model(device_field) or DEFAULT_MODEL_KEY
 
 
 def input_names_for(model_key: str) -> list[str]:
     return INPUT_NAMES_BY_MODEL.get(model_key, INPUT_NAMES_BY_MODEL[DEFAULT_MODEL_KEY])
 
 
-# Native volume scale of the device, confirmed by both X8-API-README.md and
-# X9-API-README.md ("volume: 0..200").
+# Native volume range for both models: 0..200.
 MAX_VOLUME = 200
 
 # --------------------------------------------------------------------------
 # Balance: confirmed identical for both models (-150..150 raw, displayed as
-# -15.0..+15.0 dB) by X8-API-README.md and X9-API-README.md. The number
+# -15.0..+15.0 dB) by the X8 and X9 API guides. The number
 # entity works directly in dB and converts to/from the raw integer when
 # talking to the device.
 # --------------------------------------------------------------------------
@@ -101,19 +96,13 @@ BALANCE_MAX_DB = 15.0
 BALANCE_STEP_DB = 0.1
 BALANCE_SCALE = 10  # raw = round(dB * BALANCE_SCALE)
 
-# Screen (LCD) brightness: confirmed identical for both models by
-# X8-API-README.md / X9-API-README.md ("screenLight: 0..2, Set LCD
-# brightness"). A 3-level discrete setting, not a continuous 0-100% range -
-# exposed as a plain integer number rather than inventing specific level
-# names (e.g. "Low/Medium/High") that aren't documented.
+# Legacy screenLight range used by the integration. The current API
+# describes a wider range, pending verification on hardware.
 SCREEN_BRIGHTNESS_MIN = 0
 SCREEN_BRIGHTNESS_MAX = 2
 
 # --------------------------------------------------------------------------
-# Effects group (audio_enable and everything under it). All ranges below
-# are confirmed identical for both models by X8-API-README.md /
-# X9-API-README.md, except loudness_threshold_gain (see below).
-# --------------------------------------------------------------------------
+# Effects share the same ranges except for the loudness threshold.
 
 # Style (effect_value, 0..15). Neither document names the 16 presets
 # individually; these are the standard EQ preset names used by the
@@ -137,10 +126,7 @@ EFFECT_STYLE_NAMES = [
     "Slow rock",
 ]
 
-# Crossfeed (crossfeed_value). Both documents list 3 named BS2B presets
-# (0..2); X9-API-README.md additionally defines a 4th "Custom" preset (3),
-# driven by crossfeed_custom_fc/crossfeed_custom_gain. The model-specific
-# helper below exposes that fourth option only for X9.
+# Older X8 firmware supports only the three built-in presets.
 CROSSFEED_NAMES = [
     "BS2B default (700 Hz, 4.5 dB)",
     "BS2B popular (700 Hz, 6 dB)",
@@ -148,13 +134,20 @@ CROSSFEED_NAMES = [
 ]
 
 
-def crossfeed_names_for(model_key: str) -> list[str]:
+def crossfeed_names_for(
+    model_key: str, raw: dict | None = None, *, custom: bool = False
+) -> list[str]:
     """Return the model-specific crossfeed presets.
 
-    X9 additionally exposes firmware preset 3, ``Custom``. X8 only accepts
-    the three predefined BS2B presets.
+    Keep the legacy X8 options until firmware capabilities are known.
     """
-    if model_key == "x9":
+    raw = raw or {}
+    if (
+        custom
+        or model_key in ("x9", "b9")
+        or raw.get("crossfeed_value") == 3
+        or {"crossfeed_custom_fc", "crossfeed_custom_gain"} <= raw.keys()
+    ):
         return [*CROSSFEED_NAMES, "Custom"]
     return CROSSFEED_NAMES
 
@@ -181,12 +174,56 @@ LOUDNESS_GAIN_SCALE = 10  # raw = round(dB * LOUDNESS_GAIN_SCALE)
 
 # Loudness threshold (loudness_threshold_gain): raw value IS the dB value
 # directly (not scaled). Range differs by model:
-# X8-API-README.md: -40..0. X9-API-README.md: -30..0.
+# X8: -40..0. X9: -30..0.
 LOUDNESS_THRESHOLD_MAX_DB = 0
-LOUDNESS_THRESHOLD_MIN_DB_BY_MODEL: dict[str, int] = {"x8": -40, "x9": -30}
+LOUDNESS_THRESHOLD_MIN_DB_BY_MODEL: dict[str, int] = {"x8": -40, "x9": -30, "b9": -40}
 
 
 def loudness_threshold_min_for(model_key: str) -> int:
     return LOUDNESS_THRESHOLD_MIN_DB_BY_MODEL.get(
         model_key, LOUDNESS_THRESHOLD_MIN_DB_BY_MODEL[DEFAULT_MODEL_KEY]
     )
+
+
+def vu_count(model: str, raw: dict) -> int:
+    maximum = 18 if model == "b9" else 17
+    count = raw.get("vu_count")
+    if type(count) is int and 1 <= count <= maximum:
+        return count
+    return 18 if model == "b9" else 16
+
+
+FLAGS = frozenset(
+    {
+        "dsp_enable",
+        "audio_enable",
+        "effect_enable",
+        "width_enable",
+        "led_enable",
+        "crossfeed_enable",
+        "color_enable",
+        "loudness_enable",
+        "peqEnable",
+    }
+)
+RANGES = {
+    "volume": (0, MAX_VOLUME),
+    "balance": (-150, 150),
+    "width_value": (0, 100),
+    "output": (0, 3),
+    "input": (0, 7),
+    "vu": (0, 17),
+    "effect_value": (0, 15),
+    "screenLight": (SCREEN_BRIGHTNESS_MIN, SCREEN_BRIGHTNESS_MAX),
+    "crossfeed_value": (0, 3),
+    "crossfeed_custom_fc": (500, 1000),
+    "crossfeed_custom_gain": (10, 150),
+    "loudness_threshold_gain": (-40, 0),
+    "peqSelect": (0, 65535),
+    "vu_count": (1, 18),
+    **{field: (0, 1) for field in FLAGS},
+    **{f"led_{channel}": (0, 255) for channel in ("red", "green", "blue")},
+    **{f"color_{band}_gain": (-100, 100) for band in ("bass", "mid", "treble")},
+    **{f"loudness_{band}_gain": (0, 100) for band in ("bass", "treble")},
+}
+COMMANDS = {"power": (1, 1), "bt_next": (0, 1), "bt_play": (1, 1)}

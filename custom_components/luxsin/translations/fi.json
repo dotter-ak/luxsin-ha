@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxsin-vahvistin",
+        "description": "Anna Luxsin-vahvistimen IP-osoite tai isäntänimi.",
+        "data": {
+          "host": "Isäntä"
+        }
+      },
+      "reconfigure": {
+        "title": "Vaihda Luxsin-vahvistimen verkko-osoite",
+        "description": "Anna Luxsin-vahvistimen uusi IP-osoite tai isäntänimi.",
+        "data": {
+          "host": "Isäntä"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Yhteyttä laitteeseen ei voitu muodostaa. Tarkista IP-osoite ja varmista, että laitteessa on virta ja että se on tavoitettavissa verkossa.",
+      "wrong_device": "Osoite kuuluu toiselle Luxsin-laitteelle.",
+      "already_configured": "Tämä Luxsin-laite on jo määritetty."
+    },
+    "abort": {
+      "already_configured": "Laite on jo määritetty",
+      "reconfigure_successful": "Verkko-osoite päivitettiin"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Äänenvoimakkuus (0–200)"
+      },
+      "audio_format": {
+        "name": "Äänimuoto"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP:n ohitus"
+      },
+      "peq": {
+        "name": "Parametrinen taajuuskorjain"
+      },
+      "effects": {
+        "name": "Tehosteet"
+      },
+      "style": {
+        "name": "Äänityyli"
+      },
+      "stereo_width": {
+        "name": "Stereokuvan laajennus"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Äänensävyn säätö"
+      },
+      "loudness": {
+        "name": "Loudness-korjaus"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Tasapaino"
+      },
+      "screen_brightness": {
+        "name": "Näytön kirkkaus"
+      },
+      "stereo_width_value": {
+        "name": "Stereokuvan leveys"
+      },
+      "loudness_threshold": {
+        "name": "Loudness-korjauksen kynnys"
+      },
+      "color_bass_gain": {
+        "name": "Basso"
+      },
+      "color_mid_gain": {
+        "name": "Keskiäänet"
+      },
+      "color_treble_gain": {
+        "name": "Diskantti"
+      },
+      "loudness_bass_gain": {
+        "name": "Basson loudness-korjaus"
+      },
+      "loudness_treble_gain": {
+        "name": "Diskantin loudness-korjaus"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Tulo"
+      },
+      "output": {
+        "name": "Lähtö"
+      },
+      "vu_meter_style": {
+        "name": "VU-mittarin tyyli"
+      },
+      "peq_profile": {
+        "name": "PEQ-profiili"
+      },
+      "style_value": {
+        "name": "Ääniprofiili"
+      },
+      "crossfeed_value": {
+        "name": "Crossfeed-profiili"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED-valaistus"
+      }
+    }
+  }
+}

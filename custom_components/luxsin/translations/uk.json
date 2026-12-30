@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Підсилювач Luxsin X8/X9",
+        "title": "Підсилювач Luxsin",
         "description": "Введіть IP-адресу або hostname вашого підсилювача Luxsin.",
         "data": {
           "host": "Хост"
@@ -24,6 +24,96 @@
     "abort": {
       "already_configured": "Пристрій вже налаштовано",
       "reconfigure_successful": "Мережеву адресу успішно оновлено"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Гучність (0–200)"
+      },
+      "audio_format": {
+        "name": "Формат аудіо"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "Обхід DSP"
+      },
+      "peq": {
+        "name": "Параметричний еквалайзер"
+      },
+      "effects": {
+        "name": "Ефекти"
+      },
+      "style": {
+        "name": "Стиль"
+      },
+      "stereo_width": {
+        "name": "Розширення стереобази"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Тембр"
+      },
+      "loudness": {
+        "name": "Тонкомпенсація"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Баланс"
+      },
+      "screen_brightness": {
+        "name": "Яскравість екрана"
+      },
+      "stereo_width_value": {
+        "name": "Ширина стереобази"
+      },
+      "loudness_threshold": {
+        "name": "Поріг тонкомпенсації"
+      },
+      "color_bass_gain": {
+        "name": "Низькі частоти"
+      },
+      "color_mid_gain": {
+        "name": "Середні частоти"
+      },
+      "color_treble_gain": {
+        "name": "Високі частоти"
+      },
+      "loudness_bass_gain": {
+        "name": "Тонкомпенсація низьких частот"
+      },
+      "loudness_treble_gain": {
+        "name": "Тонкомпенсація високих частот"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Вхід"
+      },
+      "output": {
+        "name": "Вихід"
+      },
+      "vu_meter_style": {
+        "name": "Стиль індикатора VU"
+      },
+      "peq_profile": {
+        "name": "Профіль PEQ"
+      },
+      "style_value": {
+        "name": "Стиль звучання"
+      },
+      "crossfeed_value": {
+        "name": "Профіль Crossfeed"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "Підсвічування LED"
+      }
     }
   }
 }

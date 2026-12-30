@@ -1,30 +1,19 @@
-"""switch entities for the Luxsin X8/X9 amplifier.
+"""switch entities for the Luxsin X8/X9/B9 amplifier.
 
 Each switch maps one boolean (0/1) JSON field to a plain on/off toggle,
 written through the same /dev/info.cgi?action=setting&<param>=<value>
 mechanism as volume/input/output.
 
-LuxsinDspSwitch is exposed as "DSP Bypass" rather than "DSP": the raw
-dsp_enable field means "DSP processing active" (1=active - neither
-X8-API-README.md nor X9-API-README.md states the polarity explicitly, both
-just phrase it like every other "_enable" flag), but "Bypass" reads more
-intuitively as ON = processing is skipped. So this entity's
-is_on/turn_on/turn_off are inverted relative to the raw dsp_enable value -
-ON here means dsp_enable=0 on the wire.
+DSP Bypass treats dsp_enable=0 as bypassed. The API does not explicitly
+specify the polarity. PEQ uses peqEnable=1 for enabled.
 
-peqEnable follows the standard 1=enabled/0=disabled convention used
-throughout both documents, so LuxsinPeqEnableSwitch uses the shared base
-class as-is.
-
-Note: a subwoofer_enable switch used to be exposed here too, but the X8
-has no subwoofer output, so on X8 the field has no audible effect.
-(X9-API-README.md confirms X9 has a fully-built-out subwoofer feature -
-still not implemented here, since it wasn't asked for when X9 support
-was added.)
+API reference: https://github.com/LuxsinAudio/ControllerAPI
 """
+
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
@@ -34,7 +23,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import LuxsinCoordinator
-from .entity import LuxsinEntity, entity_unique_id, has_fields
+from .entity import LuxsinEntity, entity_unique_id, has_fields, watch_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,9 +34,19 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: LuxsinCoordinator = hass.data[DOMAIN][entry.entry_id]
+    watch_entities(coordinator, entry, async_add_entities, _async_add_entities)
+
+
+def _async_add_entities(
+    coordinator: LuxsinCoordinator,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     raw = coordinator.data.raw if coordinator.data else None
 
-    candidates: list[tuple[str, type[SwitchEntity]]] = [
+    candidates: list[
+        tuple[str, Callable[[LuxsinCoordinator, ConfigEntry], SwitchEntity]]
+    ] = [
         ("dsp_enable", LuxsinDspSwitch),
         ("peqEnable", LuxsinPeqEnableSwitch),
         ("audio_enable", LuxsinEffectsSwitch),
@@ -94,12 +93,11 @@ class _LuxsinParamSwitch(LuxsinEntity, SwitchEntity):
 class LuxsinDspSwitch(_LuxsinParamSwitch):
     """DSP Bypass: ON means the DSP processing chain is bypassed.
 
-    Inverted relative to the raw "dsp_enable" field (1=processing active
-    per X8-API-README.md), so this reads as "Bypass" rather than "DSP enabled".
+    Interpret dsp_enable=1 as active processing and 0 as bypass.
     """
 
     _param = "dsp_enable"
-    _attr_name = "DSP Bypass"
+    _attr_translation_key = "dsp_bypass"
     _attr_icon = "mdi:debug-step-over"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -132,7 +130,7 @@ class LuxsinPeqEnableSwitch(_LuxsinParamSwitch):
     """
 
     _param = "peqEnable"
-    _attr_name = "PEQ"
+    _attr_translation_key = "peq"
     _attr_icon = "mdi:equalizer"
 
 
@@ -146,7 +144,7 @@ class LuxsinEffectsSwitch(_LuxsinParamSwitch):
     """
 
     _param = "audio_enable"
-    _attr_name = "Effects"
+    _attr_translation_key = "effects"
     _attr_icon = "mdi:tune-variant"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -159,7 +157,7 @@ class LuxsinStyleEnableSwitch(_LuxsinParamSwitch):
     """
 
     _param = "effect_enable"
-    _attr_name = "Style"
+    _attr_translation_key = "style"
     _attr_icon = "mdi:tune"
     _attr_entity_category = EntityCategory.CONFIG
     _parent_params = ("audio_enable",)
@@ -173,7 +171,7 @@ class LuxsinStereoWidthEnableSwitch(_LuxsinParamSwitch):
     """
 
     _param = "width_enable"
-    _attr_name = "Stereo width"
+    _attr_translation_key = "stereo_width"
     _attr_icon = "mdi:arrow-expand-horizontal"
     _attr_entity_category = EntityCategory.CONFIG
     _parent_params = ("audio_enable",)
@@ -187,7 +185,7 @@ class LuxsinCrossfeedEnableSwitch(_LuxsinParamSwitch):
     """
 
     _param = "crossfeed_enable"
-    _attr_name = "Crossfeed"
+    _attr_translation_key = "crossfeed"
     _attr_icon = "mdi:swap-horizontal"
     _attr_entity_category = EntityCategory.CONFIG
     _parent_params = ("audio_enable",)
@@ -202,7 +200,7 @@ class LuxsinToneEnableSwitch(_LuxsinParamSwitch):
     """
 
     _param = "color_enable"
-    _attr_name = "Tone"
+    _attr_translation_key = "tone"
     _attr_icon = "mdi:equalizer-outline"
     _attr_entity_category = EntityCategory.CONFIG
     _parent_params = ("audio_enable",)
@@ -217,7 +215,7 @@ class LuxsinLoudnessEnableSwitch(_LuxsinParamSwitch):
     """
 
     _param = "loudness_enable"
-    _attr_name = "Loudness"
+    _attr_translation_key = "loudness"
     _attr_icon = "mdi:volume-vibrate"
     _attr_entity_category = EntityCategory.CONFIG
     _parent_params = ("audio_enable",)

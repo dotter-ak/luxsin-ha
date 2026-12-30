@@ -8,7 +8,6 @@ import pytest
 
 from custom_components.luxsin.api import LuxsinError, LuxsinStatus
 from custom_components.luxsin.coordinator import (
-    FORCE_FULL_SYNC_EVERY,
     LuxsinCoordinator,
 )
 
@@ -45,22 +44,19 @@ async def test_volume_is_published_before_device_write_finishes(hass) -> None:
     remove_listener()
 
 
-async def test_failed_volume_write_forces_next_full_sync(hass) -> None:
+async def test_failed_volume_write_immediately_reconciles(hass) -> None:
     client = MagicMock()
     client.async_set_param = AsyncMock(side_effect=LuxsinError("timeout"))
     client.async_get_msg_count = AsyncMock(return_value=1)
-    client.async_get_full_status = AsyncMock(return_value=_status(100))
+    client.async_get_common_status = AsyncMock(return_value=_status(100))
     coordinator = LuxsinCoordinator(hass, client)
     coordinator.data = _status()
 
     with pytest.raises(LuxsinError, match="timeout"):
         await coordinator.async_apply_volume(150)
 
-    assert coordinator.data.volume == 150
-    assert coordinator.data.raw["volume"] == 150
-    assert coordinator._polls_since_full_sync == FORCE_FULL_SYNC_EVERY
+    assert coordinator.data.raw["volume"] == 100
+    client.async_get_msg_count.assert_not_awaited()
 
-    await coordinator.async_refresh()
-
-    client.async_get_full_status.assert_awaited_once()
+    client.async_get_common_status.assert_awaited_once()
     assert coordinator.data.volume == 100

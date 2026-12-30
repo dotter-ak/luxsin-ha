@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxsin-forsterker",
+        "description": "Skriv inn IP-adressen eller vertsnavnet til Luxsin-forsterkeren din.",
+        "data": {
+          "host": "Vert"
+        }
+      },
+      "reconfigure": {
+        "title": "Endre nettverksadressen til Luxsin-forsterkeren",
+        "description": "Skriv inn den nye IP-adressen eller det nye vertsnavnet til Luxsin-forsterkeren din.",
+        "data": {
+          "host": "Vert"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke koble til enheten. Kontroller IP-adressen og sjekk at enheten er slått på og tilgjengelig på nettverket.",
+      "wrong_device": "Adressen tilhører en annen Luxsin-enhet.",
+      "already_configured": "Denne Luxsin-enheten er allerede konfigurert."
+    },
+    "abort": {
+      "already_configured": "Enheten er allerede konfigurert",
+      "reconfigure_successful": "Nettverksadressen er oppdatert"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Volum (0–200)"
+      },
+      "audio_format": {
+        "name": "Lydformat"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP-bypass"
+      },
+      "peq": {
+        "name": "Parametrisk equalizer"
+      },
+      "effects": {
+        "name": "Effekter"
+      },
+      "style": {
+        "name": "Lydstil"
+      },
+      "stereo_width": {
+        "name": "Stereoutvidelse"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Tonekontroll"
+      },
+      "loudness": {
+        "name": "Loudness"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Balanse"
+      },
+      "screen_brightness": {
+        "name": "Lysstyrke på skjermen"
+      },
+      "stereo_width_value": {
+        "name": "Stereobredde"
+      },
+      "loudness_threshold": {
+        "name": "Loudness-terskel"
+      },
+      "color_bass_gain": {
+        "name": "Bass"
+      },
+      "color_mid_gain": {
+        "name": "Mellomtone"
+      },
+      "color_treble_gain": {
+        "name": "Diskant"
+      },
+      "loudness_bass_gain": {
+        "name": "Loudness for bass"
+      },
+      "loudness_treble_gain": {
+        "name": "Loudness for diskant"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Inngang"
+      },
+      "output": {
+        "name": "Utgang"
+      },
+      "vu_meter_style": {
+        "name": "Utseende på VU-meteret"
+      },
+      "peq_profile": {
+        "name": "PEQ-profil"
+      },
+      "style_value": {
+        "name": "Lydprofil"
+      },
+      "crossfeed_value": {
+        "name": "Crossfeed-profil"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED-belysning"
+      }
+    }
+  }
+}

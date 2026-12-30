@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxsin võimendi",
+        "description": "Sisesta oma Luxsini võimendi IP-aadress või hostinimi.",
+        "data": {
+          "host": "Host"
+        }
+      },
+      "reconfigure": {
+        "title": "Muuda Luxsini võimendi võrguaadressi",
+        "description": "Sisesta oma Luxsini võimendi uus IP-aadress või hostinimi.",
+        "data": {
+          "host": "Host"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Seadmega ei õnnestunud ühendust luua. Kontrolli IP-aadressi ja veendu, et seade on sisse lülitatud ning võrgus kättesaadav.",
+      "wrong_device": "See aadress kuulub teisele Luxsini seadmele.",
+      "already_configured": "See Luxsini seade on juba seadistatud."
+    },
+    "abort": {
+      "already_configured": "Seade on juba seadistatud",
+      "reconfigure_successful": "Võrguaadress on uuendatud"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "volume_raw": {
+        "name": "Helitugevus (0–200)"
+      },
+      "audio_format": {
+        "name": "Helivorming"
+      }
+    },
+    "switch": {
+      "dsp_bypass": {
+        "name": "DSP möödaviik"
+      },
+      "peq": {
+        "name": "Parameetriline ekvalaiser"
+      },
+      "effects": {
+        "name": "Efektid"
+      },
+      "style": {
+        "name": "Helistiil"
+      },
+      "stereo_width": {
+        "name": "Stereopildi laiendamine"
+      },
+      "crossfeed": {
+        "name": "Crossfeed"
+      },
+      "tone": {
+        "name": "Tämbri reguleerimine"
+      },
+      "loudness": {
+        "name": "Helitugevuse kompensatsioon"
+      }
+    },
+    "number": {
+      "balance": {
+        "name": "Tasakaal"
+      },
+      "screen_brightness": {
+        "name": "Ekraani heledus"
+      },
+      "stereo_width_value": {
+        "name": "Stereopildi laius"
+      },
+      "loudness_threshold": {
+        "name": "Helitugevuse kompensatsiooni lävi"
+      },
+      "color_bass_gain": {
+        "name": "Madalad sagedused"
+      },
+      "color_mid_gain": {
+        "name": "Kesksagedused"
+      },
+      "color_treble_gain": {
+        "name": "Kõrged sagedused"
+      },
+      "loudness_bass_gain": {
+        "name": "Madalate sageduste kompensatsioon"
+      },
+      "loudness_treble_gain": {
+        "name": "Kõrgete sageduste kompensatsioon"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Sisend"
+      },
+      "output": {
+        "name": "Väljund"
+      },
+      "vu_meter_style": {
+        "name": "VU-näidiku stiil"
+      },
+      "peq_profile": {
+        "name": "PEQ-profiil"
+      },
+      "style_value": {
+        "name": "Heliprofiil"
+      },
+      "crossfeed_value": {
+        "name": "Crossfeed-profiil"
+      }
+    },
+    "light": {
+      "led_light": {
+        "name": "LED-valgustus"
+      }
+    }
+  }
+}
